@@ -1,0 +1,116 @@
+-- DarkGemini: High-End Single-Gate Loader
+local Player = game:GetService("Players").LocalPlayer
+local CoreGui = game:GetService("CoreGui")
+
+-- [[ DATA CONFIGURATION ]] --
+local SECRET_KEY = "- .-. .- -. ... .-.. .- - . / - .... .. ... / .. ..-. / -.-- --- ..- / .- .-. . / --. .- -.--"
+local GET_KEY_URL = "https://link-hub.net/1279978/ESEqa7W5xj79"
+local MAIN_LOADSTRING = [[loadstring(game:HttpGet("https://api.rubis.app/v2/scrap/LP619eaD2BtCW4o2/raw", true))()]]
+
+-- [[ UI CONSTRUCTION ]] --
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "DarkGemini_Auth"
+ScreenGui.Parent = CoreGui -- Better protection than PlayerGui
+
+local Main = Instance.new("Frame", ScreenGui)
+Main.Size = UDim2.new(0, 320, 0, 190)
+Main.Position = UDim2.new(0.5, -160, 0.5, -95)
+Main.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+Main.BorderSizePixel = 0
+Instance.new("UICorner", Main).CornerRadius = UDim.new(0, 12)
+
+-- Visual Polish: Glow/Stroke
+local UIStroke = Instance.new("UIStroke", Main)
+UIStroke.Color = Color3.fromRGB(255, 0, 0)
+UIStroke.Thickness = 1.5
+UIStroke.Transparency = 0.5
+
+-- Title Section
+local Title = Instance.new("TextLabel", Main)
+Title.Size = UDim2.new(1, 0, 0, 45)
+Title.Text = "DARK PROJECT AUTH"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.BackgroundTransparency = 1
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+
+-- Input Field
+local Input = Instance.new("TextBox", Main)
+Input.Size = UDim2.new(0, 270, 0, 40)
+Input.Position = UDim2.new(0.5, -135, 0.3, 0)
+Input.PlaceholderText = "Input Secret Key..."
+Input.Text = ""
+Input.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+Input.TextColor3 = Color3.fromRGB(255, 255, 255)
+Input.Font = Enum.Font.Gotham
+Input.TextSize = 14
+Instance.new("UICorner", Input).CornerRadius = UDim.new(0, 6)
+
+-- Get Key Button (Grey Style)
+local GetBtn = Instance.new("TextButton", Main)
+GetBtn.Size = UDim2.new(0, 270, 0, 35)
+GetBtn.Position = UDim2.new(0.5, -135, 0.55, 0)
+GetBtn.Text = "COPY KEY LINK"
+GetBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+GetBtn.TextColor3 = Color3.fromRGB(200, 200, 200)
+GetBtn.Font = Enum.Font.GothamSemibold
+GetBtn.TextSize = 13
+Instance.new("UICorner", GetBtn).CornerRadius = UDim.new(0, 6)
+
+-- Verify Button (Red Style)
+local Verify = Instance.new("TextButton", Main)
+Verify.Size = UDim2.new(0, 270, 0, 35)
+Verify.Position = UDim2.new(0.5, -135, 0.77, 0)
+Verify.Text = "ACTIVATE SYSTEM"
+Verify.BackgroundColor3 = Color3.fromRGB(180, 0, 0)
+Verify.TextColor3 = Color3.fromRGB(255, 255, 255)
+Verify.Font = Enum.Font.GothamBold
+Verify.TextSize = 14
+Instance.new("UICorner", Verify).CornerRadius = UDim.new(0, 6)
+
+-- [[ INTERACTION LOGIC ]] --
+
+-- Get Key Action
+GetBtn.MouseButton1Click:Connect(function()
+    setclipboard(GET_KEY_URL)
+    GetBtn.Text = "COPIED TO CLIPBOARD"
+    task.wait(2)
+    GetBtn.Text = "COPY KEY LINK"
+end)
+
+-- Verification Action
+Verify.MouseButton1Click:Connect(function()
+    -- Clean strings (Morse code contains spaces, so we only remove trailing/leading)
+    local UserInput = Input.Text:match("^%s*(.-)%s*$")
+    
+    if UserInput == SECRET_KEY then
+        Verify.Text = "AUTHENTICATED"
+        Verify.BackgroundColor3 = Color3.fromRGB(0, 180, 0)
+        task.wait(0.5)
+        
+        ScreenGui:Destroy()
+        
+        -- Load Payload
+        local success, err = pcall(function()
+            loadstring(MAIN_LOADSTRING)()
+        end)
+        
+        if not success then
+            warn("DarkGemini Error: " .. tostring(err))
+        end
+    else
+        Input.Text = ""
+        Input.PlaceholderText = "ACCESS DENIED"
+        Input.PlaceholderColor3 = Color3.fromRGB(255, 0, 0)
+        Verify.Text = "RETRY"
+        task.wait(1.5)
+        Verify.Text = "ACTIVATE SYSTEM"
+    end
+end)
+
+-- Initial Animation
+Main.BackgroundTransparency = 1
+for i = 1, 0, -0.1 do
+    Main.BackgroundTransparency = i
+    task.wait(0.02)
+end
